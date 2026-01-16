@@ -254,4 +254,4 @@ terraform apply
 
 ## 📄 Licença
 
-MIT © [Cassio Eskelsen](https://github.com/cassioik)
+MIT © [cassioik](https://github.com/cassioik)
