@@ -21,14 +21,13 @@ terraform {
     }
   }
 
-  # Backend S3 para state (descomentar após criar bucket)
-  # backend "s3" {
-  #   bucket         = "itsatrap-terraform-state"
-  #   key            = "prod/terraform.tfstate"
-  #   region         = "us-east-1"
-  #   encrypt        = true
-  #   dynamodb_table = "itsatrap-terraform-locks"
-  # }
+  # Backend S3 para state remoto
+  backend "s3" {
+    bucket  = "itsatrap-terraform-state"
+    key     = "prod/terraform.tfstate"
+    region  = "us-east-1"
+    encrypt = true
+  }
 }
 
 ###############################################################################
