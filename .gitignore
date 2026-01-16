@@ -31,6 +31,13 @@ htmlcov/
 *.tfstate.*
 *.tfvars
 .terraform.lock.hcl
+tfplan
+infra/lambda.zip
+infra/lambda_package/
+
+# Terraform temp files (debugging)
+infra/*.json
+infra/*.sh
 
 # AWS
 .aws-sam/

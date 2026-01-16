@@ -11,6 +11,14 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    null = {
+      source  = "hashicorp/null"
+      version = "~> 3.2"
+    }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.4"
+    }
   }
 
   # Backend S3 para state (descomentar após criar bucket)
@@ -270,11 +278,28 @@ resource "aws_lambda_function" "checker" {
   depends_on = [aws_cloudwatch_log_group.lambda]
 }
 
+# Build do pacote Lambda com dependências
+resource "null_resource" "lambda_build" {
+  triggers = {
+    requirements = filemd5("${path.module}/../api/requirements.txt")
+    handler      = filemd5("${path.module}/../api/src/handler.py")
+    checker      = filemd5("${path.module}/../api/src/checker.py")
+    rules        = filemd5("${path.module}/../api/src/rules.py")
+  }
+
+  provisioner "local-exec" {
+    command     = "rm -rf ${path.module}/lambda_package && mkdir -p ${path.module}/lambda_package && pip install -r ${path.module}/../api/requirements.txt -t ${path.module}/lambda_package -q && cp ${path.module}/../api/src/*.py ${path.module}/lambda_package/"
+    interpreter = ["/bin/bash", "-c"]
+  }
+}
+
 # Zip do código Lambda
 data "archive_file" "lambda" {
   type        = "zip"
-  source_dir  = "${path.module}/../api/src"
+  source_dir  = "${path.module}/lambda_package"
   output_path = "${path.module}/lambda.zip"
+
+  depends_on = [null_resource.lambda_build]
 }
 
 ###############################################################################
