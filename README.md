@@ -198,30 +198,82 @@ docker-compose down && docker-compose up -d --build
 
 ---
 
-## 🏗️ Infra (AWS)
+## 🏗️ Infraestrutura AWS
 
-Deploy via Terraform para AWS.
+### Pré-requisitos
+
+1. **AWS CLI** configurado com credenciais:
+   ```bash
+   aws configure
+   # AWS Access Key ID: <sua-key>
+   # AWS Secret Access Key: <seu-secret>
+   # Default region: us-east-1
+   ```
+
+2. **Terraform** instalado (v1.5+)
+
+### Deploy (Criar infraestrutura)
 
 ```bash
 cd infra
 
-# Inicializar
+# Inicializar (baixa providers e conecta ao state remoto)
 terraform init
 
-# Planejar
+# Ver o que será criado
 terraform plan
 
-# Aplicar
+# Aplicar (criar recursos)
 terraform apply
+
+# Fazer upload do frontend
+aws s3 sync ../web/ s3://itsatrap.click-website
+
+# Invalidar cache do CloudFront
+aws cloudfront create-invalidation --distribution-id E3TBLSMU5F0M5O --paths "/*"
 ```
+
+### Destroy (Remover infraestrutura)
+
+```bash
+cd infra
+
+# Esvaziar o bucket S3 primeiro (obrigatório)
+aws s3 rm s3://itsatrap.click-website --recursive
+
+# Destruir todos os recursos
+terraform destroy
+```
+
+> ⚠️ **Nota**: A hosted zone do Route53 foi importada, então o domínio NÃO será deletado.
+
+### State Remoto
+
+O Terraform state fica armazenado em S3:
+- **Bucket**: `s3://itsatrap-terraform-state/prod/terraform.tfstate`
+
+Isso permite gerenciar a infra de qualquer máquina com credenciais AWS.
 
 ### Recursos criados
 
-- **Domain**: itsatrap.click
-- **Frontend**: S3 + CloudFront
-- **Backend**: Lambda + API Gateway
-- **DNS**: Route 53
-- **SSL**: ACM Certificate
+| Recurso | Descrição |
+|---------|-----------|
+| **S3** | Bucket para arquivos estáticos |
+| **CloudFront** | CDN com HTTPS |
+| **Lambda** | Função Python 3.11 |
+| **API Gateway** | HTTP API |
+| **Route 53** | DNS para itsatrap.click |
+| **ACM** | Certificado SSL wildcard |
+
+### Custos estimados
+
+| Recurso | Custo/mês |
+|---------|-----------|
+| Lambda | ~$0 (free tier: 1M req) |
+| API Gateway | ~$0 (free tier: 1M req) |
+| S3 + CloudFront | < $0.50 |
+| Route53 Zone | $0.50 |
+| **Total** | **~$1/mês** |
 
 ---
 
@@ -232,7 +284,7 @@ terraform apply
 - [x] Backend: regras básicas
 - [x] Frontend: UI minimalista
 - [x] Docker Compose
-- [ ] Deploy AWS
+- [x] Deploy AWS
 
 ### Melhorias (Semana 2)
 - [ ] Cache (DynamoDB)
