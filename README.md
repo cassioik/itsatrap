@@ -1,0 +1,257 @@
+# 🪤 itsatrap.click - Link Checker
+
+Aplicação web para verificação de URLs suspeitas/maliciosas.
+
+[![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://python.org)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+## 🎯 Objetivo
+
+Detectar links potencialmente perigosos através de análise heurística:
+- Phishing
+- Encurtadores suspeitos
+- Domínios estranhos
+- Caracteres unicode/punycode
+- Palavras-chave suspeitas
+
+## 📁 Estrutura do Projeto
+
+```
+itsatrap/
+├── api/                    # Backend (Python Lambda)
+│   ├── src/
+│   │   ├── handler.py      # Lambda handler
+│   │   ├── checker.py      # Orquestrador de checks
+│   │   ├── rules.py        # Regras de verificação
+│   │   ├── utils.py        # Utilitários
+│   │   └── local_server.py # Servidor local
+│   ├── tests/              # Testes pytest
+│   ├── Dockerfile
+│   └── requirements.txt
+├── web/                    # Frontend (HTML/CSS/JS)
+│   ├── index.html
+│   ├── app.js
+│   ├── styles.css
+│   ├── nginx.conf
+│   └── Dockerfile
+├── infra/                  # Terraform
+│   ├── main.tf
+│   ├── variables.tf
+│   └── outputs.tf
+├── docker-compose.yml
+├── Makefile
+└── README.md
+```
+
+---
+
+## 🚀 Quick Start
+
+### Opção 1: Docker (Recomendado)
+
+```bash
+# Clone o repositório
+git clone https://github.com/cassioik/itsatrap.git
+cd itsatrap
+
+# Suba os containers
+docker-compose up -d --build
+
+# Acesse
+# Frontend: http://localhost:8080
+# API:      http://localhost:8000
+```
+
+### Opção 2: Local (Python)
+
+```bash
+# Clone o repositório
+git clone https://github.com/cassioik/itsatrap.git
+cd itsatrap
+
+# Instale dependências
+cd api
+python -m venv venv
+venv\Scripts\activate      # Windows
+# source venv/bin/activate # Linux/Mac
+pip install -r requirements.txt
+
+# Inicie a API (terminal 1)
+python src/local_server.py
+
+# Inicie o frontend (terminal 2)
+cd ../web
+python -m http.server 8080
+
+# Acesse http://localhost:8080
+```
+
+### Opção 3: Makefile (Linux/Mac)
+
+```bash
+make install    # Instala dependências
+make test       # Roda testes
+make run-api    # Inicia API
+make run-web    # Inicia frontend
+make docker-up  # Sobe via Docker
+```
+
+---
+
+## 🧪 Testes
+
+```bash
+cd api
+
+# Rodar todos os testes
+python -m pytest tests/ -v
+
+# Com cobertura
+python -m pytest tests/ -v --cov=src --cov-report=html
+
+# Apenas um arquivo
+python -m pytest tests/test_rules.py -v
+```
+
+---
+
+## 📊 API
+
+### POST /check
+
+Verifica uma URL e retorna análise de risco.
+
+**Request:**
+```bash
+curl -X POST http://localhost:8000/check \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://bit.ly/exemplo"}'
+```
+
+**Response:**
+```json
+{
+  "input_url": "https://bit.ly/exemplo",
+  "final_url": "https://destino-real.com",
+  "risk_score": 45,
+  "verdict": "suspect",
+  "checks": [
+    {"name": "https", "ok": true, "risk": 0, "details": "HTTPS OK"},
+    {"name": "shortener", "ok": false, "risk": 25, "details": "bit.ly detectado"}
+  ]
+}
+```
+
+### Vereditos
+
+| Score | Verdict | Significado |
+|-------|---------|-------------|
+| 0-29 | `safe` | ✅ Seguro |
+| 30-70 | `suspect` | ⚠️ Suspeito |
+| 71-100 | `dangerous` | ❌ Perigoso |
+
+---
+
+## 🔍 Regras de Verificação
+
+| Regra | Risco Max | Descrição |
+|-------|-----------|-----------|
+| `https` | 20 | HTTP sem criptografia |
+| `shortener` | 25 | bit.ly, tinyurl, etc |
+| `suspicious_tld` | 15 | .xyz, .top, .click |
+| `suspicious_keywords` | 30 | login, pix, banco |
+| `domain_length` | 20 | Domínios > 50 chars |
+| `punycode` | 30 | Homograph attacks |
+| `ip_address` | 25 | URL com IP direto |
+| `suspicious_port` | 15 | Portas não-padrão |
+| `at_symbol` | 30 | @ no URL (phishing) |
+| `subdomains` | 15 | Muitos subdomínios |
+| `dns` | 20 | Domínio não resolve |
+| `redirects` | 25 | > 3 redirects |
+
+---
+
+## 🐳 Docker
+
+### Comandos úteis
+
+```bash
+# Subir containers
+docker-compose up -d --build
+
+# Ver logs
+docker-compose logs -f
+
+# Parar containers
+docker-compose down
+
+# Rebuild completo
+docker-compose down && docker-compose up -d --build
+```
+
+### Containers
+
+| Container | Porta | Descrição |
+|-----------|-------|-----------|
+| `itsatrap-api` | 8000 | Backend Python |
+| `itsatrap-web` | 8080 | Frontend Nginx |
+
+---
+
+## 🏗️ Infra (AWS)
+
+Deploy via Terraform para AWS.
+
+```bash
+cd infra
+
+# Inicializar
+terraform init
+
+# Planejar
+terraform plan
+
+# Aplicar
+terraform apply
+```
+
+### Recursos criados
+
+- **Domain**: itsatrap.click
+- **Frontend**: S3 + CloudFront
+- **Backend**: Lambda + API Gateway
+- **DNS**: Route 53
+- **SSL**: ACM Certificate
+
+---
+
+## 📅 Roadmap
+
+### MVP (Semana 1) ✅
+- [x] Estrutura do projeto
+- [x] Backend: regras básicas
+- [x] Frontend: UI minimalista
+- [x] Docker Compose
+- [ ] Deploy AWS
+
+### Melhorias (Semana 2)
+- [ ] Cache (DynamoDB)
+- [ ] Rate limiting
+- [ ] Página de relatório público
+- [ ] Logs estruturados
+
+---
+
+## 🤝 Contribuindo
+
+1. Fork o projeto
+2. Crie uma branch (`git checkout -b feature/nova-regra`)
+3. Commit suas mudanças (`git commit -m 'Adiciona nova regra'`)
+4. Push para a branch (`git push origin feature/nova-regra`)
+5. Abra um Pull Request
+
+---
+
+## 📄 Licença
+
+MIT © [Cassio Eskelsen](https://github.com/cassioik)

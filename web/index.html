@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪤 itsatrap.click - Link Checker</title>
+    <meta name="description" content="Verifique se um link é seguro antes de clicar. Detecta phishing, encurtadores suspeitos e domínios maliciosos.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪤</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🪤 itsatrap<span class="tld">.click</span></h1>
+            <p class="tagline">Verifique links suspeitos antes de clicar</p>
+        </header>
+
+        <main>
+            <form id="check-form" class="check-form">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="url-input" 
+                        placeholder="Cole a URL aqui... (ex: bit.ly/xyz123)"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    >
+                    <button type="submit" id="check-btn">
+                        <span class="btn-text">Verificar</span>
+                        <span class="btn-loading" hidden>
+                            <span class="spinner"></span>
+                        </span>
+                    </button>
+                </div>
+            </form>
+
+            <section id="result" class="result" hidden>
+                <div class="score-container">
+                    <div class="score-ring" id="score-ring">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bg" cx="50" cy="50" r="45"/>
+                            <circle class="progress" cx="50" cy="50" r="45" id="score-circle"/>
+                        </svg>
+                        <div class="score-value">
+                            <span id="score-number">0</span>
+                            <span class="score-label">risco</span>
+                        </div>
+                    </div>
+                    <div class="verdict" id="verdict">
+                        <span class="verdict-emoji" id="verdict-emoji">✅</span>
+                        <span class="verdict-text" id="verdict-text">Seguro</span>
+                    </div>
+                </div>
+
+                <div class="urls-info">
+                    <div class="url-item">
+                        <span class="url-label">URL verificada:</span>
+                        <span class="url-value" id="input-url"></span>
+                    </div>
+                    <div class="url-item" id="final-url-container" hidden>
+                        <span class="url-label">URL final:</span>
+                        <span class="url-value" id="final-url"></span>
+                    </div>
+                </div>
+
+                <div class="checks-container">
+                    <h3>Detalhes da verificação</h3>
+                    <ul class="checks-list" id="checks-list"></ul>
+                </div>
+            </section>
+
+            <section id="error" class="error" hidden>
+                <p id="error-message"></p>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                <a href="https://github.com/cassioik/itsatrap" target="_blank">GitHub</a>
+                · Feito para detectar armadilhas 🪤
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
