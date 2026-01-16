@@ -279,18 +279,30 @@ Isso permite gerenciar a infra de qualquer máquina com credenciais AWS.
 
 ## 📅 Roadmap
 
-### MVP (Semana 1) ✅
+### MVP ✅
 - [x] Estrutura do projeto
-- [x] Backend: regras básicas
-- [x] Frontend: UI minimalista
-- [x] Docker Compose
-- [x] Deploy AWS
+- [x] Backend Python com 12 regras de verificação
+- [x] Frontend responsivo (dark theme)
+- [x] Docker Compose para dev local
+- [x] Testes automatizados (56 testes pytest)
+- [x] Deploy AWS (Lambda + API Gateway + S3 + CloudFront)
+- [x] Terraform state remoto (S3)
+- [x] Domínio + HTTPS (itsatrap.click)
 
-### Melhorias (Semana 2)
-- [ ] Cache (DynamoDB)
-- [ ] Rate limiting
-- [ ] Página de relatório público
-- [ ] Logs estruturados
+### Próximas melhorias
+- [ ] Cache de resultados (DynamoDB)
+- [ ] Rate limiting por IP
+- [ ] Histórico de verificações
+- [ ] API de status/health check
+- [ ] CI/CD com GitHub Actions
+- [ ] Logs estruturados (CloudWatch Insights)
+
+### Ideias futuras
+- [ ] Extensão de navegador
+- [ ] Bot Telegram/Discord
+- [ ] Verificação em lote (múltiplas URLs)
+- [ ] Integração com VirusTotal API
+- [ ] Análise de screenshot da página
 
 ---
 
