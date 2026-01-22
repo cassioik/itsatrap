@@ -72,9 +72,13 @@ cd itsatrap
 # Instale dependências
 cd api
 python -m venv venv
-venv\Scripts\activate      # Windows
-# source venv/bin/activate # Linux/Mac
-pip install -r requirements.txt
+ # Linux / Mac
+ source venv/bin/activate
+
+ # Windows (PowerShell)
+ # venv\Scripts\Activate.ps1
+
+ pip install -r requirements.txt
 
 # Inicie a API (terminal 1)
 python src/local_server.py
@@ -100,10 +104,12 @@ make docker-up  # Sobe via Docker
 
 ## 🧪 Testes
 
-```bash
-cd api
+```
+# Usando Makefile (recomendado)
+make test
 
-# Rodar todos os testes
+# Ou diretamente (dentro da pasta api)
+cd api
 python -m pytest tests/ -v
 
 # Com cobertura
@@ -142,7 +148,7 @@ curl -X POST http://localhost:8000/check \
 }
 ```
 
-### Vereditos
+### Veredictos
 
 | Score | Verdict | Significado |
 |-------|---------|-------------|
